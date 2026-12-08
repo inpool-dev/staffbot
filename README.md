@@ -1,6 +1,6 @@
 # Discord Bot
 
-Layered Discord bot on Node.js + discord.js v14. Answers `hello`, supports `/hello` and `/ping`, and text commands with a prefix.
+Staff bot on Node.js + discord.js v14: reviews, giveaways, Steam linking and a warn (moderation) system with logs and history.
 
 ## Structure
 
@@ -22,9 +22,17 @@ src/
 │   ├── interactionCreate.js  # Slash commands
 │   └── clientError.js        # Client error logging
 ├── commands/
-│   └── general/
-│       ├── hello.js          # /hello and !hello
-│       └── ping.js           # /ping and !ping
+│   ├── administration/
+│   │   └── settings.js       # /settings
+│   ├── general/
+│   │   └── review.js         # /review
+│   ├── giveaways/
+│   │   ├── giveaway.js       # /giveaway
+│   │   └── steam.js          # /steam
+│   └── moderation/
+│       ├── warn.js           # /warn
+│       ├── unwarn.js         # /unwarn
+│       └── warns.js          # /warns
 ├── services/
 │   ├── messageService.js     # Greeting + prefix command routing
 │   └── commandService.js     # Slash command registration
@@ -40,17 +48,20 @@ src/
 
 1. Create the bot at https://discord.com/developers/applications.
 2. Copy `.env.example` to `.env` and fill `DISCORD_TOKEN` and `DISCORD_CLIENT_ID`.
-3. Install dependencies:
+3. In **Bot** settings enable **SERVER MEMBERS INTENT** (needed for role-based warns) and **MESSAGE CONTENT INTENT**.
+4. Install dependencies:
 
 ```bash
 npm install
 ```
 
-4. Start the bot:
+5. Start the bot:
 
 ```bash
 npm start
 ```
+
+`/settings` is restricted to a hard-coded user ID list in `src/config/config.js` (`settingsUserIds`). Override it with the `SETTINGS_USER_IDS` environment variable (comma-separated Discord user IDs).
 
 For development with auto-restart:
 
@@ -58,16 +69,14 @@ For development with auto-restart:
 npm run dev
 ```
 
-## Enabling Message Content
+## Intents
 
-To answer plain `hello`, the bot needs the **Message Content Intent**:
+Enable in the Developer Portal before starting:
 
-1. Open your app on the Developer Portal.
-2. Go to **Bot**.
-3. Enable **MESSAGE CONTENT INTENT**.
-4. Invite the bot with the `bot` scope and permissions to read and send messages.
+- **MESSAGE CONTENT INTENT** — reading plain text messages.
+- **SERVER MEMBERS INTENT** — listing members of a role for `/warn`.
 
-Without it, `hello` in chat will not work, but `/hello` still will.
+Without the members intent, warns to a whole role fail.
 
 ## Slash commands
 
@@ -99,7 +108,7 @@ npm run welcome
 
 ## Settings (`/settings`)
 
-`/settings` opens an ephemeral management panel. Requires **Manage Server**.
+`/settings` opens an ephemeral management panel. Access is restricted to the user IDs in `settingsUserIds` (`src/config/config.js`), no role or permission bypass.
 
 - Dropdown: pick any setting.
 - Channel settings: native channel select menu.
@@ -142,6 +151,23 @@ SteamID attachment:
 Database tables: `steam_accounts`, `giveaways`, `giveaway_prizes`, `giveaway_entries`, `giveaway_winners` in `data/bot.sqlite`.
 
 Code: `src/database/giveawayRepository.js`, `src/database/steamRepository.js`, `src/giveaways/giveawayService.js`, `src/ui/giveawayView.js`, `src/interactions/giveaway.js`.
+
+## Warns (moderation)
+
+- `/warn` — pick users and/or roles, then a modal with type (`Warn` = 1.0 or `0.5`), amount 1–10 and a required reason.
+- `/unwarn user` — select one or several active warns, or remove all, with a reason.
+- `/warns user` — active counters (`Warn: x/3`, `0.5: x/3`), current list, plus history for all time / month / week with pagination.
+
+Behavior:
+
+- Three active `0.5` warns merge into one `Warn` automatically (`Слияние 0.5 × 3`).
+- A log card is posted to the warn log channel on every issue and removal; original cards are never edited.
+- When a member reaches 3 full `Warn`s, an alert with an **Обработать** button is posted to the same channel.
+- Settings group **🛡️ Модерация**: log channel, ping role, command access roles, alert button access.
+
+Tables: `warns`, `warn_alerts` in `data/bot.sqlite`.
+
+Code: `src/database/warnRepository.js`, `src/services/warnService.js`, `src/ui/warnView.js`, `src/interactions/warn.js`.
 
 ## Adding commands
 
