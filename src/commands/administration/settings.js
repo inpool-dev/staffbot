@@ -1,15 +1,12 @@
-import { MessageFlags, PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
+import { MessageFlags, SlashCommandBuilder } from 'discord.js';
 import { buildCategoriesView } from '../../ui/settingsPanel.js';
-import { hasAccess } from '../../core/access.js';
+import { canUseSettings } from '../../core/access.js';
 
 export default {
-  data: new SlashCommandBuilder()
-    .setName('settings')
-    .setDescription('Настройки бота')
-    .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+  data: new SlashCommandBuilder().setName('settings').setDescription('Настройки бота'),
 
   async execute(client, interaction) {
-    if (!hasAccess(interaction.guildId, interaction.member, 'access_command_settings')) {
+    if (!canUseSettings(interaction.user.id)) {
       await interaction.reply({ content: '❌ У тебя нет доступа к этой команде.', flags: MessageFlags.Ephemeral });
       return;
     }

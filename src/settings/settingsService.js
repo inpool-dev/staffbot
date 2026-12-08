@@ -11,7 +11,6 @@ const BANNER_KEYS = new Set([
 ]);
 const ROLE_ID_KEYS = new Set([
   'access_command_review',
-  'access_command_settings',
   'access_command_steam',
   'access_command_giveaway',
   'access_command_warn',

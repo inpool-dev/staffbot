@@ -1,4 +1,5 @@
-import { MessageFlags, PermissionFlagsBits } from 'discord.js';
+import { MessageFlags } from 'discord.js';
+import { canUseSettings } from '../core/access.js';
 import { SETTINGS_BY_KEY } from '../settings/schema.js';
 import {
   formatSettingValue,
@@ -119,8 +120,8 @@ export default {
       return respondError(interaction, new Error('Команда работает только на сервере.'));
     }
 
-    if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)) {
-      return respondError(interaction, new Error('Нужно право «Управлять сервером».'));
+    if (!canUseSettings(interaction.user.id)) {
+      return respondError(interaction, new Error('У тебя нет доступа к настройкам.'));
     }
 
     const guildId = interaction.guildId;

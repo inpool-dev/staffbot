@@ -1,6 +1,12 @@
+import { config } from '../config/config.js';
 import { getGuildSetting } from '../settings/settingsService.js';
 
 const ADMIN_PERMISSION = 'ManageGuild';
+
+/** Settings are restricted to a hard-coded user ID list from config. */
+export function canUseSettings(userId) {
+  return config.settingsUserIds.includes(String(userId));
+}
 
 /**
  * Checks whether a member can use a given feature.

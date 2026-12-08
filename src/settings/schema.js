@@ -480,15 +480,6 @@ export const SETTINGS = [
     maxLength: 200,
     hint: 'ID ролей через запятую. Пусто — всем.',
   },
-  {
-    key: 'access_command_settings',
-    label: 'Команда /settings (роли)',
-    group: 'access',
-    type: 'text',
-    default: '',
-    maxLength: 200,
-    hint: 'ID ролей через запятую. Пусто — всем.',
-  },
 ];
 
 export const SETTINGS_BY_KEY = new Map(SETTINGS.map((setting) => [setting.key, setting]));
